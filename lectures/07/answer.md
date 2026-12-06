@@ -4,23 +4,77 @@
 
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
-- STEP 3 の plan の最後の行：
+- STEP 3 の plan の最後の行：36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
 
 ```text
+# aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
+
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 ```
 
-- STEP 4 の apply の最後の行：
-- STEP 4 の `cloudfront_distribution_id`：
-- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+- STEP 4 の apply の最後の行：Resources: 36 added, 0 changed, 0 destroyed.
+- STEP 4 の `cloudfront_distribution_id`：E35KI8IR961NNR
+- STEP 5 のログイン前の API の結果（`curl` の 1 行目）：curl -i -X POST "$(terraform output -raw chat_api_endpoint)" \
+  -H 'Content-Type: application/json' \
+  -d '{"message":"hello","conversationHistory":[]}'
+HTTP/2 401 
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
 
 ```text
-
+2026-12-06T08:35:07.999000+00:00 2026/12/06/[$LATEST]180f6b13eaa34d64aba822f98337b641 Using model: us.amazon.nova-lite-v1:0
+2026-12-06T08:35:08.780000+00:00 2026/12/06/[$LATEST]180f6b13eaa34d64aba822f98337b641 Bedrock response: {"output": {"message": {"content": [{"text": "こんにちは！今日はどんなことをお手伝いできますか？質問や話したいことがありましたら、お気軽にどうぞ。😊"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 2, "outputTokens": 30, "totalTokens": 32, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-06T08:35:08.800000+00:00 2026/12/06/[$LATEST]180f6b13eaa34d64aba822f98337b641 REPORT RequestId: 6f376d52-16b9-4ee9-8f10-13b3691c01f0    Duration: 2488.36 ms    Billed Duration: 2809 ms        Memory Size: 128 MB    Max Memory Used: 90 MB   Init Duration: 320.24 ms
+2026-12-06T08:35:22.301000+00:00 2026/12/06/[$LATEST]180f6b13eaa34d64aba822f98337b641 Using model: us.amazon.nova-lite-v1:0
+2026-12-06T08:35:24.607000+00:00 2026/12/06/[$LATEST]180f6b13eaa34d64aba822f98337b641 Bedrock response: {"output": {"message": {"content": [{"text": "こんにちは！「LLM」とは「Large Language Model（ラージ・ランゲージ・モデル）」の略称です。\n\nLLMは、人工知能分野で使われる言葉で、特に自然言語処理に特化したモデルのことを指します。非常に大規模なデータセットを使って学習されており、広範な知識と自然言語を理解・生成する能力を持っています。\n\n以下は、LLMの主な特徴です：\n\n1. **大規模なデータセット**：多くの場合、膨大な量のテキストデータ（例えば、書籍、ウェブサイト、論文など）を使用して学習されています。\n\n2. **自然言語処理**：会話、翻訳、要約、テキスト生成など、様々な自然言語処理タスクに適用できます。\n\n3. **汎用性**：幅広い知識を持ち、多くの分野で応用が可能です。\n\n4. **継続学習**：新しいデータを使ってさらなる学習を行うことで、性能を向上させることができます。\n\nLLMは、チャットボットやアシスタント、自動翻訳ツール、コンテンツ生成ツールなど、多くのアプリケーションで活用されています。例えば、私もこのようなモデルに基づいて構築されたAIアシスタントです。\n\nご質問やさらに詳しい情報が必要なことがあれば、お気軽に聞いてくださいね！"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 41, "outputTokens": 303, "totalTokens": 344, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-06T08:35:24.609000+00:00 2026/12/06/[$LATEST]180f6b13eaa34d64aba822f98337b641 REPORT RequestId: 152902d2-6357-4c56-9282-6ce99dbeef43    Duration: 2308.28 ms    Billed Duration: 2309 ms        Memory Size: 128 MB    Max Memory Used: 90 MB
 ```
 
-- 気づき・疑問：
+- 気づき・疑問：未ログインでAPIにアクセスすると401になることが確認できた。また、Lambdaのログから、使用モデルやトークン数がわかることにも気づいた。
 
 ## 宿題
 
